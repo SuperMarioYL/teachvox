@@ -1,0 +1,364 @@
+{
+  "schema": 3,
+  "name": "TeachVox",
+  "github": "https://github.com/SuperMarioYL/teachvox",
+  "palette": "auto",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "meta": {
+    "visual_profile": "neon-particle",
+    "content_version": "0.1.0",
+    "demo_source": "docs/demo-results.json"
+  },
+  "hero": {
+    "eyebrow": {
+      "zh": "期末评语 · m1 style pack",
+      "en": "TERM-END COMMENTS · M1 STYLE PACK"
+    },
+    "headline": {
+      "zh": "学期末，40 份评语。\n像你写的，每句都指回这个学生。",
+      "en": "Forty term-end comments.\nIn your voice, each citing the student."
+    },
+    "sub": {
+      "zh": "先读你自己过去写的评语，抽出开头语、连接词、句长与忌用套话，写成一份能读、能改的 style pack。v0.1.0 只交付这一步：records / compose / check / export 尚未实现，调用会明确退出码 2。",
+      "en": "It reads comments you wrote in past terms and extracts your openers, connectors, sentence length and overused phrases into a style pack you can read and edit. v0.1.0 ships this step only: records, compose, check and export are not implemented and exit with code 2."
+    },
+    "href": "#quickstart",
+    "command": "teachvox style init --from fixtures/ --out style/",
+    "cta": {
+      "zh": "十分钟上手",
+      "en": "Ten-minute start"
+    },
+    "ctaGithub": {
+      "zh": "在 GitHub 查看",
+      "en": "View on GitHub"
+    }
+  },
+  "scene": {
+    "kind": "neon-graph",
+    "caption": {
+      "zh": "声音来自你的旧评语，不是模板。",
+      "en": "THE VOICE COMES FROM YOUR OLD COMMENTS, NOT A TEMPLATE."
+    },
+    "fallback": "/assets/scene-dark.svg",
+    "fallbackLight": "/assets/scene-light.svg"
+  },
+  "advantages": [
+    {
+      "title": {
+        "zh": "声音从你自己的旧评语里来",
+        "en": "The voice comes from your own comments"
+      },
+      "body": {
+        "zh": "style init 只读你过去写的评语，抽出开头语、连接词、收尾语、口头禅、平均句长和重复最多的套话，不给你一套学校默认语气。结果是一份给程序读的 yaml，加一张可以手改的卡片。",
+        "en": "style init reads only your past comments and extracts openers, connectors, closers, signature phrases, average sentence length and the most repeated clichés. No school default tone. The result is a YAML file for programs plus a card you can edit by hand."
+      }
+    },
+    {
+      "title": {
+        "zh": "每句评语都要查得到学生做过什么",
+        "en": "Every sentence must trace to what the student did"
+      },
+      "body": {
+        "zh": "唯一闸门 cite.py 已经实现并带测试：没有 evidence 的句子是 unbound，evidence 里的 row_id 必须属于这个学生。m3 起草与 m4 导出都会走同一道闸门；本版本还没有命令把它用在真实评语上。",
+        "en": "The single gate, cite.py, is implemented and tested: a sentence with no evidence is unbound, and every row_id in evidence must belong to that student. m3 drafting and m4 export will both pass through it; no command in this version drives it on real comments yet."
+      }
+    },
+    {
+      "title": {
+        "zh": "本地文件，无账号，无云端",
+        "en": "Local files, no account, no cloud"
+      },
+      "body": {
+        "zh": "输入是命令行上的目录，输出在你指定的 style/。v0.1.0 不读配置、不发网络请求、不需要 API key；没有登录、云同步或多教师共享。",
+        "en": "Input is a directory you name on the command line; output lands in the style/ directory you choose. v0.1.0 reads no config, makes no network request and needs no API key. There is no login, cloud sync or multi-teacher sharing."
+      }
+    }
+  ],
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "一条评语的价值，\n取决于声音和证据。",
+        "en": "A comment is worth something\nonly if it sounds like you and shows its evidence."
+      },
+      "body": {
+        "zh": "学期末，一个班主任要写 40–50 份评语，外加家长会上的口头反馈。逐份手写最像你，但没人替你补回那些夜晚；把名字丢给通用 AI 或模板站很快，产出却千篇一律——开头都是「你是一个聪明懂事的孩子」，也贴不住这个学生这学期到底做了什么。TeachVox 把这两件事拆开：声音只从你的旧评语里抽，证据逐句核对。本版本先把闸门和 style pack 交出来。",
+        "en": "At the end of a term a homeroom teacher writes 40–50 comments, plus the same feedback in parent meetings. Writing each one by hand sounds most like you, but nobody gives those nights back. Pasting names into a general-purpose AI or a template site is fast, yet the output is interchangeable — every comment opens with “you are a smart, sensible child” — and none of it sticks to what this student actually did. TeachVox separates the two jobs: the voice is extracted only from your own comments; the evidence is checked sentence by sentence. This version ships the gate and the style pack first."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "把 18 条旧评语读成一份能改的 style pack",
+          "en": "Turn 18 old comments into an editable style pack"
+        },
+        "body": {
+          "zh": "style init 读 .md、.txt 和 .docx（含表格单元格），按句切分，并统计每个词出现在多少条评语里。开头语固定取第一句前 4 个字，句长按句号、问号、叹号切句。少于 5 条可用评语直接失败，不写任何文件。18 条 fixture 里有 6 条在 .docx 表格里——跳过表格单元格，这次运行只会看到 12 条。",
+          "en": "style init reads .md, .txt and .docx, including words inside table cells. It splits sentences and counts in how many comments each phrase appears. Openers are literally the first four characters of the first sentence; sentence length is cut on sentence-ending punctuation. Fewer than five usable comments is a hard error that writes nothing. Six of the eighteen fixture comments live inside a .docx table — skip table cells and the same run would see only 12."
+        },
+        "image": {
+          "light": "/assets/workflow-light.svg",
+          "dark": "/assets/workflow-dark.svg",
+          "alt": {
+            "zh": "从 18 条旧评语（12 条 Markdown、6 条 docx 表格）抽取开头语、连接词、句长，写入 stylepack.yaml 与 stylecard.md。",
+            "en": "Eighteen past comments (12 in Markdown, 6 in a docx table) feeding openers, connectors and sentence length into stylepack.yaml and stylecard.md."
+          },
+          "mobile": {
+            "light": "/assets/workflow-mobile-light.svg",
+            "dark": "/assets/workflow-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "一个 Python 进程，一道唯一的证据闸门",
+          "en": "One Python process, one evidence gate"
+        },
+        "body": {
+          "zh": "m1 把语料变成 stylepack.yaml 与 stylecard.md。cite.py 是整条链路的不变式，现在已经实现并有测试：没有 evidence 的句子是 unbound，evidence 里的 row_id 必须属于该生。records / compose / check / export 只注册了命令，执行时说明属于 m2–m4、以退出码 2 结束，不会产出任何文件。",
+          "en": "m1 turns a corpus into stylepack.yaml and stylecard.md. cite.py is the invariant of the whole chain and is implemented with tests today: a sentence without evidence is unbound, and every row_id in evidence must belong to that student. records, compose, check and export are registered commands only — each says which milestone owns it and exits with code 2, writing no files."
+        },
+        "image": {
+          "light": "/assets/architecture-light.svg",
+          "dark": "/assets/architecture-dark.svg",
+          "alt": {
+            "zh": "CLI 模块图：m1 的 style init / show 已实现，records / compose / check / export 未实现；cite.py 闸门位于起草与导出之间。",
+            "en": "Module map: m1 style init and show are implemented while records, compose, check and export are not; the cite.py gate sits between drafting and export."
+          },
+          "mobile": {
+            "light": "/assets/architecture-mobile-light.svg",
+            "dark": "/assets/architecture-mobile-dark.svg"
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "在你的机器上跑，数据不出本机",
+          "en": "Runs on your machine; your data stays there"
+        },
+        "body": {
+          "zh": "v0.1.0 不读配置文件、不读环境变量、不发网络请求，也不需要 API key。m3 计划接入你自备的 OpenAI-compatible 端点（DeepSeek、通义、本地 vLLM 都行），密钥只从环境变量读取；学生的表现数据仍只在你自己的机器上进出。",
+          "en": "v0.1.0 reads no config file, no environment variable, makes no network request and needs no API key. m3 plans to use your own OpenAI-compatible endpoint — DeepSeek, Qwen and a local vLLM all qualify — with the key read from an environment variable only. Student records still enter and leave on your own machine."
+        },
+        "image": {
+          "light": "/assets/integration-light.svg",
+          "dark": "/assets/integration-dark.svg",
+          "alt": {
+            "zh": "本机边界内的输入（旧评语、学生表现表）与输出（style pack、评语册文件），不经过账号或云端。",
+            "en": "Inputs (past comments, student records) and outputs (style pack, comment-book files) inside the local boundary, with no account or cloud in the path."
+          },
+          "mobile": {
+            "light": "/assets/integration-mobile-light.svg",
+            "dark": "/assets/integration-mobile-dark.svg"
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "安装",
+          "en": "Install"
+        },
+        "body": {
+          "zh": "需要 Python 3.12 或更新版本。uv、pipx、pip 任选；装完 teachvox --help 能看到 style 和四个未实现的命令，这就是 v0.1.0 的全部界面。",
+          "en": "Python 3.12 or newer. Use uv, pipx or pip; after installing, teachvox --help shows style plus the four unimplemented commands — that is the whole v0.1.0 interface."
+        },
+        "code": "uv tool install git+https://github.com/SuperMarioYL/teachvox"
+      },
+      {
+        "title": {
+          "zh": "语料与禁语清单",
+          "en": "Corpus and banned-word list"
+        },
+        "body": {
+          "zh": "把过去 10–20 条评语存成 .md、.txt 或 .docx 放进一个目录。学校禁语只能由你自己提供，一行一条，# 开头为注释；v0.1 不内置禁语库。.txt 先按 UTF-8 读，失败再按 GB18030。",
+          "en": "Save 10–20 past comments as .md, .txt or .docx in one folder. School banned words are yours to supply, one per line with # for comments; v0.1 ships no banned-word library. .txt is read as UTF-8 first, then GB18030."
+        },
+        "code": "teachvox style init --from 我的评语/ --out style/ --banned 学校禁语.txt"
+      },
+      {
+        "title": {
+          "zh": "¥99 / 年「期末季陪跑」",
+          "en": "¥99 / year: end-of-term co-pilot"
+        },
+        "body": {
+          "zh": "CLI 本身 MIT 开源，v0.1.0 没有功能锁；收费在服务层：把你的学校模板与禁语清单人工整理成 style pack 种子，本学期一次代跑，下学期模板更新。第一年人工交付，不包装成 SaaS；个体班主任微信 1v1 沟通与收款，不走学校采购。范围说明：v0.1.0 只能交付 style pack，代跑中的起草与导出要等 m3 / m4 实现。",
+          "en": "The CLI is MIT open source and v0.1.0 puts nothing behind a paywall; what is paid is service. Your school template and banned-word list are turned by hand into the seed of a style pack, one supervised run is delivered per term, and the template is updated the next term. The first year is delivered by hand, not disguised as SaaS; individual teachers deal with us 1-on-1 over WeChat. Scope note: v0.1.0 can deliver the style pack; drafting and export in a supervised run wait for m3 and m4."
+        }
+      },
+      {
+        "title": {
+          "zh": "产物与测试",
+          "en": "Artifacts and tests"
+        },
+        "body": {
+          "zh": "style/stylepack.yaml 给程序读，style/stylecard.md 给人读、给人改。28 个测试覆盖抽取、docx 表格单元格、语料不足、CLI 与 cite 闸门；fixture 是合成评语，不含真实学生信息。",
+          "en": "style/stylepack.yaml is for programs; style/stylecard.md is for you to read and edit. Twenty-eight tests cover extraction, .docx table cells, a thin corpus, the CLI and the cite gate. Fixtures are synthetic and contain no real student data."
+        },
+        "code": "python -m pytest -q"
+      }
+    ]
+  },
+  "demo": {
+    "title": {
+      "zh": "真实运行记录",
+      "en": "A recorded run"
+    },
+    "note": {
+      "zh": "下面的命令、输出与退出码逐条录在 docs/demo-results.json：2026-12-10 的一次真实运行，Python 3.14.4，macOS arm64，18 条合成评语（12 条 Markdown、6 条 .docx 表格）。CLI 输出为中文，因为它服务的读者读中文标签；第 1 步的 stderr（被跳过的文件与片段）另见记录文件。",
+      "en": "The commands, output and exit codes below are recorded verbatim in docs/demo-results.json: one real run on 2026-12-10 with Python 3.14.4 on macOS arm64, over 18 synthetic comments (12 in Markdown, 6 in a .docx table). The CLI prints Chinese because the people it serves read Chinese labels; the stderr from step 1 (skipped files and fragments) is in the record file."
+    },
+    "source": "https://github.com/SuperMarioYL/teachvox/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "读入旧评语",
+          "en": "Read the corpus"
+        },
+        "body": {
+          "zh": "18 条合成评语，12 条在 Markdown、6 条在 .docx 表格里；标准错误先报被跳过的文件与片段。",
+          "en": "Eighteen synthetic comments: 12 in Markdown, 6 inside a .docx table. stderr first reports the files and fragments it skipped."
+        },
+        "image": "/assets/demo-1-light.svg",
+        "imageDark": "/assets/demo-1-dark.svg",
+        "command": "teachvox style init --from fixtures/ --out style/",
+        "output": "已写入 style/stylepack.yaml\n已写入 style/stylecard.md\n\nstyle pack sp_1a52274e · 18 条样本 / 2 个文件 · 2026-12-10T21:08:56+00:00\n人称      第二人称\n平均句长  23.3 字\n\n开头语（出现在多少条评语里）\n  你是一个  10/18 条\n  老师发现  4/18 条\n  这个学期  4/18 条\n\n连接词\n  但是  10/18 条\n  同时  5/18 条\n  如果  5/18 条\n  虽然  5/18 条\n\n收尾语\n  老师相信你  2/18 条\n\n你的口头禅\n  老师希望你继续加油  2/18 条\n\n忌用套话（重复率最高）\n  开头语「你是一个」  10/18 条\n\n禁语（你提供的清单）\n  （未提供；用 --banned <文件> 加入，一行一条）\n\n下一步：读一遍 style/stylecard.md，把不像你的行删掉；`teachvox style show` 可随时回看。\n"
+      },
+      {
+        "label": {
+          "zh": "回看 style pack",
+          "en": "Read the pack"
+        },
+        "body": {
+          "zh": "同一个出口，随时打印已经写入的风格画像，不重新抽取。",
+          "en": "The same output, printed on demand from the pack already on disk; nothing is re-extracted."
+        },
+        "image": "/assets/demo-2-light.svg",
+        "imageDark": "/assets/demo-2-dark.svg",
+        "command": "teachvox style show --style style/",
+        "output": "style pack sp_1a52274e · 18 条样本 / 2 个文件 · 2026-12-10T21:08:56+00:00\n人称      第二人称\n平均句长  23.3 字\n\n开头语（出现在多少条评语里）\n  你是一个  10/18 条\n  老师发现  4/18 条\n  这个学期  4/18 条\n\n连接词\n  但是  10/18 条\n  同时  5/18 条\n  如果  5/18 条\n  虽然  5/18 条\n\n收尾语\n  老师相信你  2/18 条\n\n你的口头禅\n  老师希望你继续加油  2/18 条\n\n忌用套话（重复率最高）\n  开头语「你是一个」  10/18 条\n\n禁语（你提供的清单）\n  （未提供；用 --banned <文件> 加入，一行一条）\n"
+      },
+      {
+        "label": {
+          "zh": "语料不足",
+          "en": "Too thin"
+        },
+        "body": {
+          "zh": "只给 3 条可用评语时直接失败，退出码 1，不写任何文件（以下是 stderr）。",
+          "en": "With only 3 usable comments it fails, exits with code 1 and writes nothing (stderr below)."
+        },
+        "image": "/assets/demo-3-light.svg",
+        "imageDark": "/assets/demo-3-dark.svg",
+        "command": "teachvox style init --from /tmp/tv-demo/thin --out /tmp/tv-demo/thin-style",
+        "output": "错误：只抽取到 3 条可用的历史评语，至少需要 5 条。请补充 10–20 条你过去写的评语（.md / .txt / .docx）后重试。\n"
+      },
+      {
+        "label": {
+          "zh": "未实现的命令",
+          "en": "Not implemented"
+        },
+        "body": {
+          "zh": "compose 属于 m3：命令已注册，执行时说明未实现，以退出码 2 结束，不产出文件（以下是 stderr）。",
+          "en": "compose belongs to m3: the command is registered, says it is not implemented and exits with code 2 without writing files (stderr below)."
+        },
+        "image": "/assets/demo-4-light.svg",
+        "imageDark": "/assets/demo-4-dark.svg",
+        "command": "teachvox compose fixtures/student_records.csv --style style/ --out out/",
+        "output": "未实现：teachvox compose 属于 m3_compose_bound_comments，v0.1.0 只交付 m1（teachvox style init / teachvox style show）。\nNot implemented in v0.1.0 (m3_compose_bound_comments).\n命令以非零码退出，不会产出任何文件。\n"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "十分钟上手",
+      "en": "Ten-minute start"
+    },
+    "body": {
+      "zh": "仓库自带 18 条合成评语：12 条写在 Markdown 里，6 条写在 .docx 的表格单元格里——真实教师评语表就是这么存的。",
+      "en": "The repository ships 18 synthetic comments: 12 in Markdown and 6 inside .docx table cells — which is exactly how a real teacher's comment register is stored."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "安装",
+          "en": "Install"
+        },
+        "code": "uv tool install git+https://github.com/SuperMarioYL/teachvox"
+      },
+      {
+        "title": {
+          "zh": "拿到仓库与合成语料",
+          "en": "Get the repo and fixtures"
+        },
+        "code": "git clone https://github.com/SuperMarioYL/teachvox\ncd teachvox\npip install -e ."
+      },
+      {
+        "title": {
+          "zh": "把 18 条评语读成 style pack",
+          "en": "Turn 18 comments into a style pack"
+        },
+        "code": "teachvox style init --from fixtures/ --out style/"
+      },
+      {
+        "title": {
+          "zh": "回看并删改",
+          "en": "Review and edit"
+        },
+        "code": "teachvox style show --style style/"
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "只做到 m1：这个版本不会给你写评语。它只把「你以前怎么说话」变成可读、可改的结构。",
+      "en": "m1 only: this version does not write comments for you. It turns how you used to sound into a structure you can read and edit."
+    },
+    {
+      "zh": "records / compose / check / export 未实现：它们注册在 CLI 里、--help 可见，执行时以退出码 2 结束，不产出任何文件。",
+      "en": "records, compose, check and export are not implemented: they are registered, visible in --help, and exit with code 2 without writing any file."
+    },
+    {
+      "zh": "抽取是规则式的（切句、词表、文档频率），不是模型判断。开头语固定取第一句前 4 个字，理解规则再看数字。",
+      "en": "Extraction is rule-based (sentence splitting, lexicon, document frequency), not a model's judgement. Openers are literally the first four characters of the first sentence."
+    },
+    {
+      "zh": "至少 5 条可用评语才有意义；少于 5 条直接失败，不会给你一份空 pack。",
+      "en": "Five usable comments is the floor; below that it fails rather than handing you an empty pack."
+    },
+    {
+      "zh": "v0.1.0 不调用任何模型、不发网络请求、不需要 API key，也没有配置项。",
+      "en": "v0.1.0 calls no model, makes no network request, needs no API key and has no configuration."
+    },
+    {
+      "zh": ".docx 读正文段落和表格单元格，会跳过 Heading / Title 样式的段落；只认 .md / .txt / .docx，不做 OCR、不读扫描件、不抓模板站。",
+      "en": ".docx reading covers body paragraphs and table cells while skipping Heading/Title paragraphs. Input is .md, .txt or .docx only; there is no OCR, no scanned page and no template scraping."
+    },
+    {
+      "zh": "付费服务按里程碑交付：v0.1.0 能交付 style pack；代跑中的起草与导出属于 m3 / m4，尚未实现。",
+      "en": "The paid service is milestone-bound: v0.1.0 can deliver the style pack; drafting and export in a supervised run belong to m3 and m4 and are not implemented yet."
+    }
+  ],
+  "cta": {
+    "headline": {
+      "zh": "先从你自己写过的评语开始。",
+      "en": "Start with the comments you already wrote."
+    },
+    "sub": {
+      "zh": "克隆仓库，跑一次 style init，看它从你写过的句子里抽出什么。",
+      "en": "Clone the repo, run style init once, and see what it pulls out of the sentences you already wrote."
+    },
+    "button": {
+      "zh": "在 GitHub 上开始",
+      "en": "Get started on GitHub"
+    }
+  },
+  "footer": {
+    "tag": {
+      "zh": "给中小学班主任的期末评语工具，MIT 开源。",
+      "en": "A term-end comment tool for homeroom teachers. MIT licensed."
+    }
+  }
+}
