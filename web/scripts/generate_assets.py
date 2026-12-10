@@ -232,12 +232,12 @@ def scene(th: Theme) -> str:
     w, h = 1200, 720
     cx, cy = 600, 352
     satellites = [
-        (600, 108, "openers"),
-        (905, 232, "connectors"),
-        (905, 470, "sentence length"),
-        (600, 604, "closers"),
-        (296, 470, "signature phrases"),
-        (296, 232, "clichés"),
+        (600, 120, "openers"),
+        (835, 240, "connectors"),
+        (835, 465, "sentence length"),
+        (600, 585, "closers"),
+        (365, 465, "signature phrases"),
+        (365, 240, "clichés"),
     ]
     body = [
         f'<ellipse cx="{cx}" cy="{cy}" rx="430" ry="310" fill="url(#halo)"/>'
